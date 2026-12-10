@@ -1,4 +1,6 @@
 {
+  "ResizeSchemaPane": "Resize schema pane",
+  "FilterSchema": "Filter schema …",
   "Connections": "Connections",
   "AddConnection": "Add connection",
   "Workspace": "QUERY WORKSPACE",

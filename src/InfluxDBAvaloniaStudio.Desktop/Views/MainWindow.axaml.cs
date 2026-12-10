@@ -1,5 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using CymaticLabs.InfluxDB.Data;
 using InfluxDBAvaloniaStudio.Desktop.ViewModels;
 
 namespace InfluxDBAvaloniaStudio.Desktop.Views;
@@ -11,6 +14,14 @@ public partial class MainWindow : Window
         InitializeComponent();
         Opened += async (_, _) => { if (DataContext is MainViewModel model) await model.LoadProfilesAsync(); };
     }
+    private async void QuerySchema(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is not MainViewModel model || e.Source is not Control control) return;
+        var item = control as ListBoxItem ?? control.FindAncestorOfType<ListBoxItem>();
+        if (item?.DataContext is CatalogResource resource)
+            await model.QuerySchemaCommand.ExecuteAsync(resource);
+    }
+
     private async void Administration(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel model || model.SelectedConnection is not { } connection) return;

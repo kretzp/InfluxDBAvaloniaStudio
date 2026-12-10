@@ -25,7 +25,28 @@
         </StackPanel>
       </StackPanel>
     </Grid>
-    <Grid Grid.Row="1" ColumnDefinitions="290,14,*">
+    <Grid x:Name="WorkspaceGrid" Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="290" MinWidth="260" />
+        <ColumnDefinition Width="14" />
+        <ColumnDefinition Width="*" MinWidth="420" />
+      </Grid.ColumnDefinitions>
+      <GridSplitter x:Name="WorkspaceSplitter" Grid.Column="1" ResizeDirection="Columns"
+                    ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Background="{DynamicResource LineBrush}" Cursor="SizeWestEast"
+                    AutomationProperties.Name="{Binding Text[ResizeSchemaPane]}" ToolTip.Tip="{Binding Text[ResizeSchemaPane]}">
+        <GridSplitter.Template>
+          <ControlTemplate>
+            <Grid Background="Transparent">
+              <Border Width="2" CornerRadius="1" Background="{TemplateBinding Background}" HorizontalAlignment="Center" />
+            </Grid>
+          </ControlTemplate>
+        </GridSplitter.Template>
+        <GridSplitter.Styles>
+          <Style Selector="GridSplitter:pointerover"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /></Style>
+          <Style Selector="GridSplitter:focus-visible"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /></Style>
+        </GridSplitter.Styles>
+      </GridSplitter>
       <Border Classes="card" Padding="16">
         <Grid RowSpacing="12">
           <Grid.RowDefinitions>
@@ -56,8 +77,13 @@
           </StackPanel>
           <Button Grid.Row="3" Content="{Binding Text[NewQuery]}" Classes="primary" Command="{Binding NewQueryCommand}" HorizontalAlignment="Stretch" />
           <Button Grid.Row="4" Content="{Binding Text[LoadSchema]}" Command="{Binding LoadSchemaCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch" />
-          <TextBlock Grid.Row="5" Text="{Binding Text[Schema]}" Classes="caption" />
-          <ListBox Grid.Row="6" ItemsSource="{Binding SelectedConnection.Children}" Background="Transparent">
+          <StackPanel Grid.Row="5" Spacing="6">
+            <TextBlock Text="{Binding Text[Schema]}" Classes="caption" />
+            <TextBox x:Name="SchemaSearchBox" Text="{Binding SelectedConnection.SchemaSearch, Mode=TwoWay}"
+                     PlaceholderText="{Binding Text[FilterSchema]}" AutomationProperties.Name="{Binding Text[FilterSchema]}"
+                     IsEnabled="{Binding CanAdminister}" />
+          </StackPanel>
+          <ListBox x:Name="SchemaList" Grid.Row="6" ItemsSource="{Binding SelectedConnection.FilteredChildren}" Background="Transparent" Tapped="QuerySchema">
             <ListBox.ItemTemplate><DataTemplate x:DataType="data:CatalogResource"><TextBlock Text="{Binding Name}" /></DataTemplate></ListBox.ItemTemplate>
           </ListBox>
           <Button Grid.Row="7" Content="{Binding Text[Disconnect]}" Command="{Binding DisconnectCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch" />

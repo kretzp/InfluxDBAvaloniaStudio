@@ -7,15 +7,24 @@ using InfluxDBAvaloniaStudio.Desktop.Services;
 
 namespace InfluxDBAvaloniaStudio.Desktop.ViewModels;
 
-public sealed partial class ConnectionViewModel(IInfluxSession session) : ObservableObject, IDisposable
+public sealed partial class ConnectionViewModel : ObservableObject, IDisposable
 {
-    public IInfluxSession Session { get; } = session;
+    public IInfluxSession Session { get; }
+    public ConnectionViewModel(IInfluxSession session)
+    {
+        Session = session;
+        Children.CollectionChanged += (_, _) => OnPropertyChanged(nameof(FilteredChildren));
+    }
     public string Name => Session.Connection.Name;
     public string Endpoint => Session.Connection.Endpoint;
     public string Generation => Session.Profile.Generation switch { InfluxGeneration.V1 => "1.x", InfluxGeneration.V2 => "OSS 2.x", _ => "Core 3" };
     public ObservableCollection<CatalogResource> Resources { get; } = [];
     public ObservableCollection<CatalogResource> Children { get; } = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FilteredChildren))] private string schemaSearch = "";
+    public IEnumerable<CatalogResource> FilteredChildren => Children.Where(child =>
+        child.Name.Contains(SchemaSearch?.Trim() ?? "", StringComparison.OrdinalIgnoreCase));
     [ObservableProperty] private CatalogResource? selectedResource;
+    partial void OnSelectedResourceChanged(CatalogResource? value) => Children.Clear();
     public void Dispose() => Session.Dispose();
 }
 
@@ -93,6 +102,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private async Task QuerySchemaAsync(CatalogResource? schema)
+    {
+        var connection = SelectedConnection;
+        if (disposed || IsBusy || connection?.SelectedResource is not { } resource || schema is null
+            || !connection.Children.Contains(schema)
+            || schema.Kind is not (CatalogResourceKind.Measurement or CatalogResourceKind.Table)) return;
+
+        var tab = new QueryTabViewModel(connection.Session, resource.Name);
+        tab.QueryText = connection.Session.Profile.Generation switch
+        {
+            InfluxGeneration.V2 => $"from(bucket: {V2Session.FluxString(resource.Name)})\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == {V2Session.FluxString(schema.Name)})\n  |> limit(n: 100)",
+            InfluxGeneration.V3 => "SELECT * FROM \"" + schema.Name.Replace("\"", "\"\"") + "\" LIMIT 100",
+            _ => "SELECT * FROM \"" + schema.Name.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\" LIMIT 100"
+        };
+        Tabs.Add(tab); SelectedTab = tab;
+        await tab.RunCommand.ExecuteAsync(null);
+    }
+
+    [RelayCommand]
     private async Task LoadSchemaAsync()
     {
         var connection = SelectedConnection;
@@ -101,7 +129,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             var children = (await Task.Run(() => connection.Session.Catalog.ListChildrenAsync(resource))).ToArray();
-            if (disposed || !Connections.Contains(connection)) return;
+            if (disposed || !Connections.Contains(connection) || connection.SelectedResource != resource) return;
             connection.Children.Clear();
             foreach (var child in children) connection.Children.Add(child);
             Message.Set("Ready");

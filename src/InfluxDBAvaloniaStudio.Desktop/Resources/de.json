@@ -1,4 +1,6 @@
 {
+  "ResizeSchemaPane": "Breite des Schema-Bereichs ändern",
+  "FilterSchema": "Schema filtern …",
   "Connections": "Verbindungen",
   "AddConnection": "Verbindung hinzufügen",
   "Workspace": "ABFRAGE-ARBEITSBEREICH",
