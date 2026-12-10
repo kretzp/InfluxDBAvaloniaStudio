@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:InfluxDBAvaloniaStudio.Desktop.ViewModels"
+        xmlns:profiles="using:InfluxDBAvaloniaStudio.Desktop.Services.Profiles"
+        x:Class="InfluxDBAvaloniaStudio.Desktop.Views.ProfileManagerWindow"
+        x:DataType="vm:MainViewModel" Title="{Binding Text[ManageProfiles]}"
+        Width="850" Height="620" MinWidth="720" MinHeight="500" WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="24" RowSpacing="16">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{Binding Text[ManageProfiles]}" FontSize="26" FontWeight="SemiBold" />
+      <Button Grid.Column="1" Content="{Binding Text[Refresh]}" Command="{Binding LoadProfilesCommand}" IsEnabled="{Binding !IsBusy}" />
+    </Grid>
+    <Border Grid.Row="1" Classes="card" Padding="8">
+      <ListBox ItemsSource="{Binding SavedProfiles}" SelectedItem="{Binding SelectedProfile}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="profiles:SavedProfile">
+            <Grid ColumnDefinitions="*,Auto" Margin="8" ColumnSpacing="16">
+              <StackPanel Spacing="4"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" /><TextBlock Text="{Binding Endpoint}" Classes="caption" /></StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Generation}" VerticalAlignment="Center" Classes="caption" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+    <StackPanel Grid.Row="2" Spacing="8">
+      <TextBlock Text="{Binding Message.Value}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Text[ProfileStorageHint]}" Classes="caption" TextWrapping="Wrap" />
+      <Button Content="{Binding Text[RetryCleanup]}" Command="{Binding RetryCredentialCleanupCommand}" IsVisible="{Binding HasPendingCleanup}" IsEnabled="{Binding CanManageProfiles}" />
+    </StackPanel>
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
+      <Button Content="{Binding Text[AddConnection]}" Click="AddProfile" IsEnabled="{Binding CanManageProfiles}" />
+      <Button Grid.Column="1" Content="{Binding Text[Edit]}" Click="EditProfile" IsEnabled="{Binding CanUseProfile}" />
+      <Button Grid.Column="2" Content="{Binding Text[DeleteProfile]}" Click="DeleteProfile" IsEnabled="{Binding CanUseProfile}" />
+      <Button Grid.Column="4" Content="{Binding Text[Connect]}" Click="ConnectProfile" Classes="primary" IsEnabled="{Binding CanUseProfile}" />
+      <Button Grid.Column="5" Content="{Binding Text[Close]}" Click="CloseWindow" />
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:InfluxDBAvaloniaStudio.Desktop.ViewModels"
+        xmlns:views="using:InfluxDBAvaloniaStudio.Desktop.Views"
+        xmlns:data="using:CymaticLabs.InfluxDB.Data" xmlns:services="using:InfluxDBAvaloniaStudio.Desktop.Services"
+        x:Class="InfluxDBAvaloniaStudio.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="InfluxDB Avalonia Studio" Width="1400" Height="920" MinWidth="1050" MinHeight="700">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="22" RowSpacing="16">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+      <StackPanel Spacing="4">
+        <TextBlock Text="INFLUXDB / STUDIO" FontWeight="Bold" FontSize="22" LetterSpacing="2" />
+        <TextBlock Text="{Binding Text[Workspace]}" Classes="caption" LetterSpacing="1.5" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <Button Content="{Binding Text[Administration]}" Click="Administration" IsEnabled="{Binding CanAdminister}" VerticalAlignment="Center" />
+        <Button Content="{Binding Text[ManageProfiles]}" Click="ManageProfiles" VerticalAlignment="Center" />
+        <StackPanel Spacing="3">
+          <TextBlock Text="{Binding Text[Language]}" Classes="caption" />
+          <ComboBox SelectedIndex="{Binding Appearance.LanguageIndex}" ItemsSource="{Binding Appearance.LanguageOptions}" MinWidth="130"><ComboBox.ItemTemplate><DataTemplate x:DataType="services:SelectionOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+        </StackPanel>
+        <StackPanel Spacing="3">
+          <TextBlock Text="{Binding Text[Theme]}" Classes="caption" />
+          <ComboBox SelectedIndex="{Binding Appearance.ThemeIndex}" ItemsSource="{Binding Appearance.ThemeOptions}" MinWidth="130"><ComboBox.ItemTemplate><DataTemplate x:DataType="services:SelectionOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="290,14,*">
+      <Border Classes="card" Padding="16">
+        <Grid RowSpacing="12">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="*" MaxHeight="170" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Text[Connections]}" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="+" Click="AddConnection" IsEnabled="{Binding CanManageProfiles}" ToolTip.Tip="{Binding Text[AddConnection]}" />
+          </Grid>
+          <ListBox Grid.Row="1" ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}" MaxHeight="170" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ConnectionViewModel">
+                <StackPanel Spacing="3" Margin="0,4">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Generation}" Classes="caption" />
+                  <TextBlock Text="{Binding Endpoint}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Row="2" Spacing="6">
+            <TextBlock Text="{Binding Text[Resource]}" Classes="caption" />
+            <ComboBox ItemsSource="{Binding SelectedConnection.Resources}" SelectedItem="{Binding SelectedConnection.SelectedResource}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate><DataTemplate x:DataType="data:CatalogResource"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <Button Grid.Row="3" Content="{Binding Text[NewQuery]}" Classes="primary" Command="{Binding NewQueryCommand}" HorizontalAlignment="Stretch" />
+          <Button Grid.Row="4" Content="{Binding Text[LoadSchema]}" Command="{Binding LoadSchemaCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch" />
+          <TextBlock Grid.Row="5" Text="{Binding Text[Schema]}" Classes="caption" />
+          <ListBox Grid.Row="6" ItemsSource="{Binding SelectedConnection.Children}" Background="Transparent">
+            <ListBox.ItemTemplate><DataTemplate x:DataType="data:CatalogResource"><TextBlock Text="{Binding Name}" /></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <Button Grid.Row="7" Content="{Binding Text[Disconnect]}" Command="{Binding DisconnectCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch" />
+        </Grid>
+      </Border>
+      <Border Grid.Column="2" Classes="card" IsVisible="{Binding HasNoTabs}" Padding="48">
+        <StackPanel Spacing="20" VerticalAlignment="Center" MaxWidth="520">
+          <Border Background="{DynamicResource SubtleBrush}" CornerRadius="14" Width="64" Height="64" HorizontalAlignment="Left">
+            <Path Data="M 8,30 L 18,30 L 24,12 L 32,47 L 39,24 L 45,30 L 56,30" Stroke="{DynamicResource AccentBrush}" StrokeThickness="3" />
+          </Border>
+          <TextBlock Text="{Binding Text[WelcomeTitle]}" FontSize="34" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Text[WelcomeBody]}" TextWrapping="Wrap" FontSize="16" Foreground="{DynamicResource MutedBrush}" />
+          <Button Content="{Binding Text[AddConnection]}" Click="AddConnection" IsEnabled="{Binding CanManageProfiles}" Classes="primary" HorizontalAlignment="Left" />
+          <TextBlock Text="{Binding Text[ChooseResource]}" TextWrapping="Wrap" Classes="caption" />
+        </StackPanel>
+      </Border>
+      <TabControl Grid.Column="2" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" IsVisible="{Binding HasTabs}">
+        <TabControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:QueryTabViewModel"><TextBlock Text="{Binding Title}" MaxWidth="260" TextTrimming="CharacterEllipsis" /></DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate><DataTemplate x:DataType="vm:QueryTabViewModel"><views:QueryView /></DataTemplate></TabControl.ContentTemplate>
+      </TabControl>
+    </Grid>
+    <StackPanel Grid.Row="2" Spacing="5">
+      <TextBlock Text="{Binding Message.Value}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Appearance.SaveError}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Text[ProfileStorageHint]}" Classes="caption" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Text[About]}" Classes="caption" />
+    </StackPanel>
+  </Grid>
+</Window>

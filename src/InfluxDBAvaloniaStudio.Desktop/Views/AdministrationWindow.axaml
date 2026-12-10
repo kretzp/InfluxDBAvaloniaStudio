@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:InfluxDBAvaloniaStudio.Desktop.ViewModels.Administration" xmlns:data="using:CymaticLabs.InfluxDB.Data"
+        x:Class="InfluxDBAvaloniaStudio.Desktop.Views.AdministrationWindow" x:DataType="vm:AdministrationViewModel"
+        Title="{Binding Text[Administration]}" Width="1200" Height="850" MinWidth="1000" MinHeight="700" WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24" RowSpacing="16">
+    <StackPanel Spacing="6"><TextBlock Text="{Binding Text[Administration]}" FontSize="26" FontWeight="SemiBold" /><TextBlock Text="{Binding Context}" Classes="caption" /><TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Classes="caption" /></StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="260,16,*">
+      <Border Classes="card" Padding="8"><ListBox ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection}" IsEnabled="{Binding !IsBusy}" SelectionChanged="SectionChanged" Background="Transparent"><ListBox.ItemTemplate><DataTemplate x:DataType="vm:AdminSection"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" Margin="4,7" /></DataTemplate></ListBox.ItemTemplate></ListBox></Border>
+      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*,Auto,170" RowSpacing="10">
+        <WrapPanel Orientation="Horizontal" IsEnabled="{Binding !IsBusy}">
+          <StackPanel IsVisible="{Binding NeedsDatabase}" Width="205" Margin="0,0,10,8" Spacing="4"><TextBlock Text="{Binding Text[AdminDatabaseName]}" Classes="caption" /><TextBox Text="{Binding Database}" /></StackPanel>
+          <StackPanel IsVisible="{Binding NeedsMeasurement}" Width="205" Margin="0,0,10,8" Spacing="4"><TextBlock Text="{Binding Text[AdminMeasurement]}" Classes="caption" /><TextBox Text="{Binding Measurement}" /></StackPanel>
+          <StackPanel IsVisible="{Binding NeedsUsername}" Width="205" Margin="0,0,10,8" Spacing="4"><TextBlock Text="{Binding Text[AdminUser]}" Classes="caption" /><TextBox Text="{Binding Username}" /></StackPanel>
+          <StackPanel IsVisible="{Binding NeedsTag}" Width="205" Margin="0,0,10,8" Spacing="4"><TextBlock Text="{Binding Text[AdminTag]}" Classes="caption" /><TextBox Text="{Binding Tag}" /></StackPanel>
+          <StackPanel IsVisible="{Binding NeedsParent}" Width="360" Margin="0,0,10,8" Spacing="4"><TextBlock Text="{Binding Text[AdminParent]}" Classes="caption" /><ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding SelectedParent}" HorizontalAlignment="Stretch"><ComboBox.ItemTemplate><DataTemplate x:DataType="data:NativeResource"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+        </WrapPanel>
+        <WrapPanel Grid.Row="1" Orientation="Horizontal">
+          <Button Content="{Binding Text[Refresh]}" Click="Refresh" IsEnabled="{Binding CanRefresh}" Margin="0,0,8,8" />
+          <ItemsControl ItemsSource="{Binding Actions}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:AdminActionItem"><Button Content="{Binding Label}" IsEnabled="{Binding Enabled}" Click="Action" Margin="0,0,8,8" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        </WrapPanel>
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedEntry}" AutoGenerateColumns="False" RowHeight="40" IsReadOnly="True" CanUserSortColumns="True" CanUserResizeColumns="True" IsEnabled="{Binding !IsBusy}" UseLogicalScrollable="True">
+          <DataGrid.Columns><DataGridTextColumn Header="{Binding Text[AdminName]}" Binding="{Binding Name}" Width="250" /><DataGridTextColumn Header="{Binding Text[AdminDetails]}" Binding="{Binding Summary}" Width="*" /></DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Grid.Row="3" Text="{Binding Text[AdminDetails]}" Classes="caption" />
+        <TextBox Grid.Row="4" Text="{Binding SelectedDetails}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Cascadia Code,Consolas,DejaVu Sans Mono,monospace" />
+      </Grid>
+    </Grid>
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12"><TextBlock Text="{Binding Message.Value}" TextWrapping="Wrap" VerticalAlignment="Center" /><Button Grid.Column="1" Content="{Binding Text[Close]}" Click="CloseWindow" IsEnabled="{Binding !IsBusy}" /></Grid>
+  </Grid>
+</Window>

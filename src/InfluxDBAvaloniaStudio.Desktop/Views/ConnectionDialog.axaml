@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:InfluxDBAvaloniaStudio.Desktop.ViewModels"
+        x:Class="InfluxDBAvaloniaStudio.Desktop.Views.ConnectionDialog"
+        x:DataType="vm:ConnectionDraft" Title="{Binding Text[ConnectionSettings]}"
+        Width="720" Height="790" MinWidth="580" MinHeight="600" WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="*,Auto" Margin="24" RowSpacing="16">
+    <ScrollViewer Padding="0,0,12,0">
+      <StackPanel Spacing="14">
+        <TextBlock Text="{Binding Text[ConnectionSettings]}" FontSize="26" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Text[ProfileHint]}" TextWrapping="Wrap" Classes="caption" />
+        <StackPanel Spacing="4"><TextBlock Text="{Binding Text[Name]}" /><TextBox Text="{Binding Name}" /></StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding Text[Generation]}" />
+          <ComboBox SelectedIndex="{Binding GenerationIndex}" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="InfluxDB 1.x" /><ComboBoxItem Content="InfluxDB OSS 2.x" /><ComboBoxItem Content="InfluxDB Core 3" />
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Spacing="4"><TextBlock Text="{Binding Text[Endpoint]}" /><TextBox Text="{Binding Endpoint}" /></StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+          <StackPanel Spacing="4"><TextBlock Text="{Binding Text[Username]}" /><TextBox Text="{Binding Username}" /></StackPanel>
+          <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[Secret]}" /><TextBox Text="{Binding Secret}" PasswordChar="●" /></StackPanel>
+        </Grid>
+        <StackPanel Spacing="4"><TextBlock Text="{Binding Text[Database]}" /><TextBox Text="{Binding Database}" /></StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+          <StackPanel Spacing="4"><TextBlock Text="{Binding Text[Organization]}" /><TextBox Text="{Binding Organization}" /></StackPanel>
+          <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[Bucket]}" /><TextBox Text="{Binding Bucket}" /></StackPanel>
+        </Grid>
+        <StackPanel Spacing="4"><TextBlock Text="{Binding Text[Retention]}" /><TextBox Text="{Binding Retention}" /></StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14"><StackPanel Spacing="4"><TextBlock Text="{Binding Text[OrganizationId]}" /><TextBox Text="{Binding OrganizationId}" /></StackPanel><StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[BucketId]}" /><TextBox Text="{Binding BucketId}" /></StackPanel></Grid>
+        <TextBlock Text="{Binding Message.Value}" TextWrapping="Wrap" />
+        <CheckBox Content="{Binding Text[RememberSecret]}" IsChecked="{Binding RememberSecret}" />
+        <TextBlock Text="{Binding Text[StoredSecretHint]}" IsVisible="{Binding KeepStoredSecret}" Classes="caption" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Text[SecureStorageHint]}" Classes="caption" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Text[EditDisconnectHint]}" IsVisible="{Binding IsEditing}" Classes="caption" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="{Binding Text[Cancel]}" Click="Cancel" IsEnabled="{Binding !IsBusy}" />
+      <Button Content="{Binding Text[Test]}" Command="{Binding TestCommand}" IsEnabled="{Binding !IsBusy}" />
+      <Button Content="{Binding Text[Save]}" Click="Save" IsEnabled="{Binding !IsBusy}" />
+      <Button Content="{Binding Text[SaveConnect]}" Click="Connect" Classes="primary" IsEnabled="{Binding !IsBusy}" />
+    </StackPanel>
+  </Grid>
+</Window>

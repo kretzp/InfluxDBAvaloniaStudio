@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:InfluxDBAvaloniaStudio.Desktop.Views"
+        x:Class="InfluxDBAvaloniaStudio.Desktop.Views.DeleteProfileDialog" x:DataType="views:DeleteProfileDialog"
+        Title="{Binding Text[DeleteProfile]}" Width="540" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24" Spacing="16">
+    <TextBlock Text="{Binding Text[DeleteProfile]}" FontSize="24" FontWeight="SemiBold" />
+    <TextBlock Text="{Binding ProfileName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding Endpoint}" Classes="caption" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding Text[DeleteProfileHint]}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+      <Button Content="{Binding Text[Cancel]}" Click="Cancel" /><Button Content="{Binding Text[DeleteProfile]}" Click="Confirm" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -1,0 +1,61 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="InfluxDBAvaloniaStudio.Desktop.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WorkspaceBrush">#F3F5F9</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceBrush">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="SubtleBrush">#EEF2F7</SolidColorBrush>
+          <SolidColorBrush x:Key="LineBrush">#DCE3ED</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#526179</SolidColorBrush>
+          <SolidColorBrush x:Key="InkBrush">#17253C</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#176B66</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WorkspaceBrush">#10151F</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceBrush">#192230</SolidColorBrush>
+          <SolidColorBrush x:Key="SubtleBrush">#212D3E</SolidColorBrush>
+          <SolidColorBrush x:Key="LineBrush">#324056</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#ACBCD2</SolidColorBrush>
+          <SolidColorBrush x:Key="InkBrush">#E7EDF6</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#48C5B6</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="Inter" />
+      <Setter Property="Background" Value="{DynamicResource WorkspaceBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="MinHeight" Value="36" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#176B66" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+  </Application.Styles>
+</Application>

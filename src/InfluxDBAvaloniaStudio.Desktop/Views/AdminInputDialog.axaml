@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:InfluxDBAvaloniaStudio.Desktop.ViewModels.Administration" xmlns:views="using:InfluxDBAvaloniaStudio.Desktop.Views"
+        x:Class="InfluxDBAvaloniaStudio.Desktop.Views.AdminInputDialog" x:DataType="vm:AdminForm" Title="{Binding Text[AdminParameters]}"
+        Width="680" Height="730" MinWidth="580" MinHeight="360" WindowStartupLocation="CenterOwner">
+  <Grid Margin="24" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="16">
+    <TextBlock Text="{Binding Text[AdminParameters]}" FontSize="24" FontWeight="SemiBold" />
+    <ScrollViewer Padding="0,0,12,0" Grid.Row="1"><ItemsControl ItemsSource="{Binding Inputs}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:AdminInput"><views:AdminInputView /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+    <TextBlock Grid.Row="2" Text="{Binding Message.Value}" TextWrapping="Wrap" />
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12"><Button Content="{Binding Text[Cancel]}" Click="Cancel" IsCancel="True" /><Button Content="{Binding Text[AdminReview]}" Click="Review" Classes="primary" /></StackPanel>
+  </Grid>
+</Window>

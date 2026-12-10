@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:InfluxDBAvaloniaStudio.Desktop.ViewModels"
+             xmlns:data="using:CymaticLabs.InfluxDB.Data"
+             xmlns:editor="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+             x:Class="InfluxDBAvaloniaStudio.Desktop.Views.QueryView"
+             x:DataType="vm:QueryTabViewModel">
+  <Border Classes="card" Padding="16">
+    <Grid RowDefinitions="Auto,230,8,Auto,*,Auto" RowSpacing="10">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="primary" Content="{Binding Text[Run]}" Command="{Binding RunCommand}" IsEnabled="{Binding CanRun}" />
+          <Button Content="{Binding Text[Cancel]}" Command="{Binding CancelCommand}" IsEnabled="{Binding IsBusy}" />
+          <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" IsEnabled="{Binding CanRun}" ToolTip.Tip="{Binding Text[QueryLanguage]}" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="{Binding Text[Close]}" Click="CloseTab" />
+      </Grid>
+      <Border Grid.Row="1" Background="{DynamicResource SubtleBrush}" CornerRadius="8" Padding="8">
+        <editor:TextEditor x:Name="Editor" AutomationProperties.Name="{Binding Text[Query]}" ShowLineNumbers="True" FontFamily="Cascadia Code,Consolas,DejaVu Sans Mono,monospace" FontSize="14"
+                           Background="Transparent" Foreground="{DynamicResource InkBrush}"
+                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+      </Border>
+      <GridSplitter Grid.Row="2" ResizeDirection="Rows" HorizontalAlignment="Stretch" Background="{DynamicResource LineBrush}" />
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding Text[Table]}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="data:QueryTable"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Grid.Column="1" Content="{Binding Text[ExportCsv]}" Click="ExportCsv" IsEnabled="{Binding CanExport}" />
+        <Button Grid.Column="2" Content="{Binding Text[ExportJson]}" Click="ExportJson" IsEnabled="{Binding CanExport}" />
+      </Grid>
+      <Grid Grid.Row="4" RowDefinitions="Auto,*" RowSpacing="8">
+        <TextBox Text="{Binding Search}" PlaceholderText="{Binding Text[SearchPreview]}" />
+        <DataGrid Grid.Row="1" x:Name="ResultsGrid" AutomationProperties.Name="{Binding Text[Results]}" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserResizeColumns="True" CanUserReorderColumns="True" CanUserSortColumns="True"
+                  SelectionMode="Extended" SelectionUnit="CellOrRowHeader" FrozenColumnCount="1"
+                  GridLinesVisibility="Horizontal" HeadersVisibility="All" UseLogicalScrollable="True" />
+      </Grid>
+      <StackPanel Grid.Row="5" Spacing="5">
+        <TextBlock Text="{Binding Message.Value}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Text[ReadOnly]}" Classes="caption" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>
